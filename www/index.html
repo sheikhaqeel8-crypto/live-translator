@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ur" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>لائیو مترجم</title>
+<style>
+:root{--bg:#f4f3ee;--card:#fff;--ink:#1c2321;--mute:#6a7571;--line:#dedcd3;--a:#0f766e;--b:#b45309;--rec:#dc2626;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#101312;--card:#1a1d1c;--ink:#eceeed;--mute:#98a29e;--line:#2b302e;--a:#2dd4bf;--b:#fbbf24;--rec:#f87171}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;max-width:100vw}
+body{font:16px/1.8 "Noto Naskh Arabic","Segoe UI",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+button,select,input{font:inherit;color:inherit}
+header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px}
+h1{font-size:19px;margin:0}
+.icon{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:4px 12px;cursor:pointer}
+#banner{display:none;background:#fef3c7;color:#78350f;border-radius:10px;padding:8px 12px;font-size:14px;margin-bottom:8px}
+main{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.panel{flex:1;min-width:0;min-height:250px;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:6px}
+#p-A{--c:var(--a)}#p-B{--c:var(--b)}
+#p-B.flip{transform:rotate(180deg)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.who{font-weight:600;color:var(--c)}
+select{padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.said{flex:1;font-size:24px;line-height:1.7;overflow:auto;unicode-bidi:plaintext;min-height:60px}
+.said:empty::before{content:"یہاں دوسرے شخص کی بات کا ترجمہ آئے گا";color:var(--mute);font-size:15px}
+.live{min-height:26px;font-size:15px;color:var(--mute);unicode-bidi:plaintext}
+.ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.mic{flex:none;width:78px;height:78px;border-radius:50%;border:0;background:var(--c);color:#fff;display:grid;place-items:center;cursor:pointer}
+.mic:disabled{opacity:.3}
+.mic svg{width:32px;height:32px}
+.mic.on{background:var(--rec);animation:pulse 1.3s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(220,38,38,.5)}100%{box-shadow:0 0 0 20px rgba(220,38,38,0)}}
+.stat{color:var(--mute);font-size:14px;flex:1;min-width:0}
+form{flex:1 1 100%;order:3;min-width:0;display:flex;gap:6px}
+form input{flex:1;min-width:0;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+form button{border:0;border-radius:10px;background:var(--c);color:#fff;padding:0 14px;cursor:pointer}
+.logh{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin:14px 2px 6px}
+.logh button{background:none;border:0;text-decoration:underline;cursor:pointer;color:var(--mute)}
+.msg{background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--c);border-radius:12px;padding:8px 12px;margin-bottom:8px}
+.msg[data-s=A]{--c:var(--a)}.msg[data-s=B]{--c:var(--b)}
+.msg .meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--mute)}
+.msg .src{font-size:14px;color:var(--mute);unicode-bidi:plaintext}
+.msg .dst{font-size:19px;unicode-bidi:plaintext}
+.msg .bad{color:var(--rec);font-size:14px}
+.msg button{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:0 10px;font-size:12px;cursor:pointer}
+.src[lang=ur],.dst[lang=ur],.said[lang=ur]{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif;line-height:2.2}
+.src[lang=ar],.dst[lang=ar],.said[lang=ar]{font-family:"Noto Naskh Arabic",serif}
+#toast{position:fixed;inset-inline:16px;bottom:calc(16px + env(safe-area-inset-bottom));background:#1c2321;color:#fff;border-radius:12px;padding:10px 14px;font-size:14px;display:none;z-index:9}
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);width:min(440px,92vw);padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog h2{margin:0 0 8px;font-size:18px}
+dialog label{display:block;margin:10px 0 2px;font-size:14px;color:var(--mute)}
+dialog select,dialog input[type=password],dialog input[type=text]{width:100%}
+dialog input[type=password],dialog input[type=text]{padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
+.chk{display:flex;align-items:center;gap:8px;margin:10px 0;color:var(--ink)!important;font-size:15px!important}
+.btns{display:flex;gap:8px;margin-top:14px}
+.btns button{flex:1;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer}
+.btns .pri{background:var(--a);color:#fff;border:0}
+#testout{font-size:14px;margin-top:8px;min-height:22px;unicode-bidi:plaintext}
+.hint{font-size:12.5px;color:var(--mute);margin:4px 0}
+</style>
+</head>
+<body>
+<header>
+  <h1>لائیو مترجم</h1>
+  <button class="icon" id="gear" aria-label="سیٹنگز">⚙ سیٹنگز</button>
+</header>
+<div id="banner"></div>
+
+<main id="main"></main>
+
+<div class="logh"><span>گفتگو</span><button id="clear" hidden>صاف کریں</button></div>
+<div id="log"></div>
+<div id="toast" role="status"></div>
+
+<dialog id="dlg">
+  <h2>سیٹنگز</h2>
+  <label for="prov">ترجمے کی سروس (API)</label>
+  <select id="prov">
+    <option value="mymemory">MyMemory — مفت، بغیر کلید (معیار درمیانہ)</option>
+    <option value="claude">Claude API — بہترین معیار (کلید درکار)</option>
+    <option value="google">Google Cloud Translation (کلید درکار)</option>
+  </select>
+  <div id="keywrap">
+    <label for="key">API کلید</label>
+    <input type="password" id="key" autocomplete="off" dir="ltr" placeholder="sk-ant-… یا Google کی کلید">
+    <p class="hint">کلید صرف اسی فون کے براؤزر میں محفوظ رہتی ہے اور براہِ راست متعلقہ سروس کو جاتی ہے۔ کسی اور کے ساتھ شیئر نہ کریں۔</p>
+  </div>
+  <label class="chk"><input type="checkbox" id="auto"> خودکار باری: ترجمہ سنانے کے بعد دوسرا شخص خود سنا جائے</label>
+  <label class="chk"><input type="checkbox" id="face"> آمنے سامنے: اوپر والا خانہ الٹا کر دیں</label>
+  <label for="rate">آواز کی رفتار</label>
+  <input type="range" id="rate" min="0.7" max="1.3" step="0.05" style="width:100%">
+  <div class="btns"><button id="test">ٹیسٹ</button><button class="pri" id="save">محفوظ کریں</button></div>
+  <div id="testout"></div>
+</dialog>
+
+<script src="capacitor.js"></script>
+<script>
+"use strict";
+const L = {
+  en:{ui:"انگریزی",native:"English",bcp:"en-US",name:"English",mm:"en",g:"en",dir:"ltr"},
+  ur:{ui:"اردو",native:"اردو",bcp:"ur-PK",name:"Urdu",mm:"ur",g:"ur",dir:"rtl"},
+  ar:{ui:"عربی",native:"العربية",bcp:"ar-SA",name:"Arabic",mm:"ar",g:"ar",dir:"rtl"},
+  zh:{ui:"چینی",native:"中文",bcp:"zh-CN",name:"Chinese (Mandarin, Simplified)",mm:"zh-CN",g:"zh-CN",dir:"ltr"}
+};
+const $ = (s, r=document) => r.querySelector(s);
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch{ return d; } },
+  set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} }
+};
+const cfg = Object.assign({provider:"mymemory",key:"",auto:false,face:false,rate:1,A:"en",B:"ur"}, store.get("cfg",{}));
+const saveCfg = () => store.set("cfg", cfg);
+
+const CAP = window.Capacitor;
+const NATIVE = !!(CAP && CAP.isNativePlatform && CAP.isNativePlatform());
+const NSR = NATIVE ? CAP.registerPlugin("SpeechRecognition") : null;
+const NTTS = NATIVE ? CAP.registerPlugin("TextToSpeech") : null;
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const HAS_STT = NATIVE || !!SR;
+const synth = window.speechSynthesis;
+const st = {mode:"idle", side:null, rec:null, gen:0};
+let wake = null, warned = {};
+
+/* ---------- interface ---------- */
+const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+function panel(side, title){
+  return `<section class="panel" id="p-${side}">
+    <div class="row"><span class="who">${title}</span><select id="lang-${side}" aria-label="${title} کی زبان"></select></div>
+    <div class="said" id="said-${side}"></div>
+    <div class="live" id="live-${side}"></div>
+    <div class="ctl">
+      <button class="mic" id="mic-${side}" aria-label="${title} بولیں">${MIC}</button>
+      <div class="stat" id="stat-${side}"></div>
+      <form id="form-${side}"><input id="in-${side}" dir="auto" autocomplete="off" placeholder="…یا یہاں لکھیں"><button>بھیجیں</button></form>
+    </div>
+  </section>`;
+}
+$("#main").innerHTML = panel("B","دوسرا شخص") + panel("A","پہلا شخص");
+for (const s of ["A","B"]) {
+  const sel = $("#lang-"+s);
+  for (const [k,v] of Object.entries(L)) sel.add(new Option(`${v.native} · ${v.ui}`, k));
+  sel.value = cfg[s];
+  sel.onchange = () => { cfg[s] = sel.value; saveCfg(); };
+  $("#mic-"+s).onclick = () => { st.side === s && st.mode === "listening" ? cancelAll() : listen(s); };
+  $("#form-"+s).onsubmit = e => {
+    e.preventDefault();
+    const i = $("#in-"+s), t = i.value.trim();
+    if (!t || st.mode === "translating") return;
+    i.value = ""; cancelAll(); handle(s, t, st.gen);
+  };
+}
+$("#p-B").classList.toggle("flip", cfg.face);
+
+function toast(t, ms=4500){
+  const el = $("#toast"); el.textContent = t; el.style.display = "block";
+  clearTimeout(toast.t); toast.t = setTimeout(() => el.style.display = "none", ms);
+}
+function setLive(s, t){ $("#live-"+s).textContent = t; }
+function showFor(s, text, lang){
+  const el = $("#said-"+s); el.textContent = text; el.lang = lang; el.dir = L[lang].dir;
+}
+const STAT = {idle:"", listening:"سن رہا ہوں…", translating:"ترجمہ ہو رہا ہے…", speaking:"بول رہا ہوں…"};
+function ui(){
+  for (const s of ["A","B"]) {
+    const mine = st.side === s;
+    const mic = $("#mic-"+s);
+    mic.classList.toggle("on", mine && st.mode === "listening");
+    mic.disabled = !HAS_STT || (st.mode !== "idle" && !(mine && st.mode === "listening"));
+    $("#stat-"+s).textContent = mine ? STAT[st.mode] : "";
+  }
+}
+if (!HAS_STT) {
+  const b = $("#banner"); b.style.display = "block";
+  b.textContent = "اس براؤزر میں آواز پہچاننے کی سہولت نہیں۔ اینڈرائیڈ پر Chrome استعمال کریں۔ فی الحال آپ لکھ کر ترجمہ کر سکتے ہیں۔";
+}
+ui();
+
+/* ---------- listening ---------- */
+function cancelAll(){
+  st.gen++;
+  try { st.rec && st.rec.abort(); } catch {}
+  st.rec = null;
+  try { synth && synth.cancel(); } catch {}
+  if (NATIVE) { try { NSR.stop().catch(() => {}); } catch {} try { NTTS.stop().catch(() => {}); } catch {} }
+  for (const s of ["A","B"]) setLive(s, "");
+  st.mode = "idle"; st.side = null; ui();
+}
+const ERR = {
+  "not-allowed":"مائیک کی اجازت نہیں ملی۔ براؤزر کی سائٹ سیٹنگز میں مائیک کی اجازت دیں۔",
+  "service-not-allowed":"آواز پہچاننے کی سروس بند ہے۔ فون کی سیٹنگز میں Google voice typing چالو کریں۔",
+  "network":"انٹرنیٹ نہیں ہے یا آواز پہچاننے کی سروس تک رسائی نہیں ہو رہی۔",
+  "audio-capture":"مائیک نہیں مل رہا۔",
+  "language-not-supported":"اس فون پر یہ زبان بولنے کے لیے پہچانی نہیں جاتی۔"
+};
+async function keepAwake(){
+  try { if (navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request("screen"); wake.onrelease = () => wake = null; } } catch {}
+}
+const NERR = [
+  [/no match|no speech/i, "کچھ سنائی نہیں دیا۔ دوبارہ مائیک دبائیں اور صاف بولیں۔"],
+  [/network/i, "انٹرنیٹ نہیں ہے، آواز پہچاننے کے لیے انٹرنیٹ چاہیے۔"],
+  [/permission/i, "مائیک کی اجازت نہیں ملی۔ فون کی سیٹنگز ← ایپس ← لائیو مترجم ← اجازتیں میں مائیک آن کریں۔"],
+  [/busy/i, "آواز پہچاننے کی سروس مصروف ہے۔ ایک لمحے بعد دوبارہ کوشش کریں۔"],
+  [/not available|unavailable/i, "اس فون میں آواز پہچاننے کی سروس نہیں۔ Google ایپ اور Speech Services انسٹال/اپ ڈیٹ کریں۔"]
+];
+async function listenNative(side, gen){
+  const fail = m => { if (gen !== st.gen) return; toast(m); st.mode = "idle"; st.side = null; ui(); };
+  try {
+    let perm = await NSR.checkPermissions();
+    if (perm.speechRecognition !== "granted") perm = await NSR.requestPermissions();
+    if (perm.speechRecognition !== "granted") return fail(NERR[2][1]);
+    if (gen !== st.gen) return;
+    const av = await NSR.available();
+    if (!av.available) return fail(NERR[4][1]);
+    if (gen !== st.gen) return;
+    const r = await NSR.start({language: L[cfg[side]].bcp, maxResults: 1, partialResults: false, popup: false});
+    if (gen !== st.gen) return;
+    const t = ((r && r.matches && r.matches[0]) || "").trim();
+    if (!t) return fail(NERR[0][1]);
+    setLive(side, t);
+    handle(side, t, gen);
+  } catch (e) {
+    const msg = String((e && (e.message || e.errorMessage)) || e || "");
+    const hit = NERR.find(x => x[0].test(msg));
+    fail(hit ? hit[1] : "مائیک میں خرابی: " + msg);
+  }
+}
+function listen(side){
+  if (!HAS_STT) return toast("اس ڈیوائس پر مائیک کی سہولت نہیں۔");
+  cancelAll();
+  const gen = st.gen;
+  st.mode = "listening"; st.side = side; ui(); keepAwake();
+  if (NATIVE) return listenNative(side, gen);
+  const rec = new SR(); st.rec = rec;
+  rec.lang = L[cfg[side]].bcp; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+  let fin = "";
+  rec.onresult = e => {
+    if (gen !== st.gen) return;
+    let interim = "";
+    for (let i = e.resultIndex; i < e.results.length; i++) {
+      const r = e.results[i];
+      if (r.isFinal) fin += r[0].transcript + " "; else interim += r[0].transcript;
+    }
+    setLive(side, (fin + interim).trim());
+  };
+  rec.onerror = e => {
+    if (gen !== st.gen) return;
+    if (ERR[e.error]) toast(ERR[e.error]);
+    else if (e.error === "no-speech") toast("کوئی آواز سنائی نہیں دی۔ دوبارہ مائیک دبائیں۔", 2500);
+  };
+  rec.onend = () => {
+    if (gen !== st.gen) return;
+    st.rec = null;
+    const t = fin.trim();
+    setLive(side, "");
+    if (t) handle(side, t, gen); else { st.mode = "idle"; st.side = null; ui(); }
+  };
+  try { rec.start(); } catch { toast("مائیک شروع نہیں ہو سکا۔ دوبارہ کوشش کریں۔"); st.mode = "idle"; st.side = null; ui(); }
+}
+
+/* ---------- translating ---------- */
+const sleepTimeout = (ms, ac) => setTimeout(() => ac.abort(), ms);
+async function getJSON(url, opts){
+  const ac = new AbortController(), t = sleepTimeout(20000, ac);
+  try {
+    const r = await fetch(url, Object.assign({signal: ac.signal}, opts));
+    let j = null; try { j = await r.json(); } catch {}
+    if (!r.ok) throw new Error((j && (j.error && (j.error.message || j.error) || j.responseDetails)) || ("خرابی " + r.status));
+    return j;
+  } catch (e) {
+    if (e.name === "AbortError") throw new Error("ترجمے کی سروس نے جواب نہیں دیا۔");
+    if (e instanceof TypeError) throw new Error("انٹرنیٹ یا سروس تک رسائی نہیں ہو رہی۔");
+    throw e;
+  } finally { clearTimeout(t); }
+}
+function pack(text, maxBytes){
+  const enc = new TextEncoder(), out = [];
+  const sents = text.match(/[^.!?۔؟。！？\n]+[.!?۔؟。！？]*/g) || [text];
+  let cur = "";
+  const push = () => { if (cur.trim()) out.push(cur.trim()); cur = ""; };
+  for (const s of sents) {
+    if (enc.encode(cur + s).length <= maxBytes) { cur += s; continue; }
+    push();
+    if (enc.encode(s).length <= maxBytes) { cur = s; continue; }
+    for (const w of s.split(/(\s+)/)) {
+      if (enc.encode(cur + w).length > maxBytes) push();
+      cur += w;
+    }
+  }
+  push();
+  return out;
+}
+async function viaMyMemory(text, from, to){
+  const parts = pack(text, 450), res = [];
+  for (const p of parts) {
+    const u = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(p) + "&langpair=" + encodeURIComponent(L[from].mm + "|" + L[to].mm);
+    const j = await getJSON(u);
+    const t = j && j.responseData && j.responseData.translatedText;
+    if (!t || String(j.responseStatus) !== "200") throw new Error((j && j.responseDetails) || "ترجمہ نہیں ملا۔");
+    if (/MYMEMORY WARNING/i.test(t)) throw new Error("آج کی مفت حد پوری ہو گئی۔ سیٹنگز میں Claude یا Google کی کلید لگا لیں۔");
+    res.push(t);
+  }
+  return res.join(" ");
+}
+async function viaClaude(text, from, to){
+  if (!cfg.key) throw new Error("سیٹنگز میں Claude API کلید لگائیں۔");
+  const j = await getJSON("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: {"content-type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
+    body: JSON.stringify({
+      model: "claude-haiku-5-5", max_tokens: 800,
+      system: `You are a live interpreter between two people talking face to face. Translate the user's message from ${L[from].name} into ${L[to].name}. The text comes from automatic speech recognition, so quietly fix obvious recognition slips. Keep meaning, tone and politeness. If it is already in ${L[to].name}, return it unchanged. Output ONLY the translation, with no notes, quotation marks or romanization.`,
+      messages: [{role:"user", content: text}]
+    })
+  });
+  const t = j && j.content && j.content[0] && j.content[0].text;
+  if (!t) throw new Error("ترجمہ نہیں ملا۔");
+  return t.trim();
+}
+async function viaGoogle(text, from, to){
+  if (!cfg.key) throw new Error("سیٹنگز میں Google API کلید لگائیں۔");
+  const j = await getJSON("https://translation.googleapis.com/language/translate/v2?key=" + encodeURIComponent(cfg.key), {
+    method: "POST", headers: {"content-type":"application/json"},
+    body: JSON.stringify({q: text, source: L[from].g, target: L[to].g, format: "text"})
+  });
+  const t = j && j.data && j.data.translations && j.data.translations[0] && j.data.translations[0].translatedText;
+  if (!t) throw new Error("ترجمہ نہیں ملا۔");
+  const d = document.createElement("textarea"); d.innerHTML = t; return d.value;
+}
+async function translate(text, from, to){
+  if (from === to) return text;
+  return cfg.provider === "claude" ? viaClaude(text, from, to) : cfg.provider === "google" ? viaGoogle(text, from, to) : viaMyMemory(text, from, to);
+}
+
+/* ---------- speaking ---------- */
+function pickVoice(bcp){
+  if (!synth) return null;
+  const vs = synth.getVoices(), n = x => x.replace("_","-").toLowerCase(), want = n(bcp);
+  return vs.find(v => n(v.lang) === want) || vs.find(v => n(v.lang).startsWith(want.slice(0,2))) || null;
+}
+if (synth) synth.onvoiceschanged = () => {};
+function speak(text, lang, done){
+  if (NATIVE) {
+    let over = false;
+    const fin = () => { if (!over) { over = true; done(); } };
+    NTTS.speak({text, lang: L[lang].bcp, rate: cfg.rate, pitch: 1, volume: 1, queueStrategy: 0})
+      .then(fin)
+      .catch(e => {
+        const m = String((e && e.message) || e || "");
+        if (/language/i.test(m)) toast(`اس فون میں ${L[lang].ui} کی آواز انسٹال نہیں۔ فون کی سیٹنگز ← Text-to-speech ← Google ← آواز ڈاؤن لوڈ کریں۔`, 8000);
+        else toast("آواز نہیں چلی۔ فون کا والیوم اور Text-to-speech انجن دیکھیں۔");
+        fin();
+      });
+    return;
+  }
+  if (!synth) { toast("اس براؤزر میں بولنے کی سہولت نہیں۔"); return done(); }
+  synth.cancel();
+  const parts = (text.match(/[^.!?۔؟。！？\n]+[.!?۔؟。！？]*/g) || [text]).map(s => s.trim()).filter(Boolean);
+  const voice = pickVoice(L[lang].bcp);
+  if (!voice && synth.getVoices().length && !warned[lang]) {
+    warned[lang] = 1;
+    toast(`اس فون میں ${L[lang].ui} کی آواز نہیں ملی۔ فون کی سیٹنگز ← Text-to-speech میں یہ زبان انسٹال کریں۔`, 7000);
+  }
+  let finished = false, started = false;
+  const end = () => { if (!finished) { finished = true; clearTimeout(guard); done(); } };
+  const guard = setTimeout(() => { if (!started) { toast("آواز شروع نہیں ہو سکی۔ فون کا والیوم دیکھیں۔"); synth.cancel(); end(); } }, 6000);
+  parts.forEach((p, i) => {
+    const u = new SpeechSynthesisUtterance(p);
+    u.lang = L[lang].bcp; if (voice) u.voice = voice;
+    u.rate = cfg.rate; u.volume = 1;
+    u.onstart = () => { started = true; };
+    if (i === parts.length - 1) { u.onend = end; u.onerror = end; }
+    synth.speak(u);
+  });
+  if (!parts.length) end();
+}
+
+/* ---------- conversation ---------- */
+const logEl = $("#log");
+function addRow(s, src, from, to){
+  $("#clear").hidden = false;
+  const el = document.createElement("div"); el.className = "msg"; el.dataset.s = s;
+  const meta = document.createElement("div"); meta.className = "meta";
+  const lab = document.createElement("span"); lab.textContent = `${s === "A" ? "پہلا" : "دوسرا"} شخص · ${L[from].ui} ← ${L[to].ui}`;
+  const play = document.createElement("button"); play.textContent = "▶ سنیں"; play.hidden = true;
+  meta.append(lab, play);
+  const a = document.createElement("div"); a.className = "src"; a.lang = from; a.dir = L[from].dir; a.textContent = src;
+  const b = document.createElement("div"); b.className = "dst"; b.lang = to; b.dir = L[to].dir; b.textContent = "ترجمہ ہو رہا ہے…";
+  el.append(meta, a, b); logEl.prepend(el);
+  return {
+    ok(t){ b.textContent = t; play.hidden = false; play.onclick = () => { cancelAll(); st.mode = "speaking"; ui(); const g = st.gen; speak(t, to, () => { if (g === st.gen) { st.mode = "idle"; ui(); } }); }; },
+    bad(m){ b.className = "bad"; b.removeAttribute("lang"); b.textContent = m; }
+  };
+}
+async function handle(side, text, gen){
+  const other = side === "A" ? "B" : "A", from = cfg[side], to = cfg[other];
+  st.mode = "translating"; st.side = side; ui();
+  const row = addRow(side, text, from, to);
+  try {
+    const out = await translate(text, from, to);
+    row.ok(out);
+    if (gen !== st.gen) return;
+    showFor(other, out, to);
+    st.mode = "speaking"; st.side = other; ui();
+    speak(out, to, () => {
+      if (gen !== st.gen) return;
+      st.mode = "idle"; st.side = null; ui();
+      if (cfg.auto && HAS_STT) listen(other);
+    });
+  } catch (e) {
+    row.bad(e.message || "ترجمہ ناکام ہوا۔");
+    if (gen === st.gen) { st.mode = "idle"; st.side = null; ui(); }
+    toast(e.message || "ترجمہ ناکام ہوا۔");
+  }
+}
+$("#clear").onclick = () => { logEl.innerHTML = ""; $("#clear").hidden = true; for (const s of ["A","B"]) { $("#said-"+s).textContent = ""; } };
+
+/* ---------- settings ---------- */
+const dlg = $("#dlg");
+function syncKeyRow(){ $("#keywrap").style.display = $("#prov").value === "mymemory" ? "none" : "block"; }
+$("#prov").onchange = syncKeyRow;
+$("#gear").onclick = () => {
+  $("#prov").value = cfg.provider; $("#key").value = cfg.key; $("#auto").checked = cfg.auto;
+  $("#face").checked = cfg.face; $("#rate").value = cfg.rate; $("#testout").textContent = ""; syncKeyRow();
+  dlg.showModal ? dlg.showModal() : dlg.setAttribute("open","");
+};
+function readForm(){ return {provider: $("#prov").value, key: $("#key").value.trim()}; }
+$("#test").onclick = async () => {
+  const saved = {provider: cfg.provider, key: cfg.key}, out = $("#testout");
+  Object.assign(cfg, readForm()); out.textContent = "ٹیسٹ ہو رہا ہے…";
+  try { out.textContent = "✓ " + await translate("Hello, how are you today?", "en", "ur"); }
+  catch (e) { out.textContent = "✗ " + e.message; }
+  Object.assign(cfg, saved);
+};
+$("#save").onclick = () => {
+  Object.assign(cfg, readForm(), {auto: $("#auto").checked, face: $("#face").checked, rate: parseFloat($("#rate").value) || 1});
+  saveCfg(); $("#p-B").classList.toggle("flip", cfg.face);
+  dlg.close ? dlg.close() : dlg.removeAttribute("open");
+};
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && st.mode !== "idle") keepAwake(); });
+</script>
+</body>
+</html>
