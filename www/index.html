@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<html lang="ur" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>لائیو مترجم</title>
+<title>Live Translator</title>
 <style>
 :root{--bg:#f4f3ee;--card:#fff;--ink:#1c2321;--mute:#6a7571;--line:#dedcd3;--a:#0f766e;--b:#b45309;--rec:#dc2626;color-scheme:light dark}
 @media (prefers-color-scheme:dark){:root{--bg:#101312;--card:#1a1d1c;--ink:#eceeed;--mute:#98a29e;--line:#2b302e;--a:#2dd4bf;--b:#fbbf24;--rec:#f87171}}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--ink);overflow-x:hidden;max-width:100vw}
-body{font:16px/1.8 "Noto Naskh Arabic","Segoe UI",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
+body{font:16px/1.5 "Segoe UI",system-ui,sans-serif;min-height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom)}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 button,select,input{font:inherit;color:inherit}
 header{display:flex;align-items:center;justify-content:space-between;padding:8px 2px}
@@ -27,7 +27,7 @@ main{flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
 .who{font-weight:600;color:var(--c)}
 select{padding:6px 10px;border-radius:10px;border:1px solid var(--line);background:var(--bg)}
 .said{flex:1;font-size:24px;line-height:1.7;overflow:auto;unicode-bidi:plaintext;min-height:60px}
-.said:empty::before{content:"یہاں دوسرے شخص کی بات کا ترجمہ آئے گا";color:var(--mute);font-size:15px}
+.said:empty::before{content:"The other person's translation will appear here";color:var(--mute);font-size:15px}
 .live{min-height:26px;font-size:15px;color:var(--mute);unicode-bidi:plaintext}
 .ctl{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
 .mic{flex:none;width:78px;height:78px;border-radius:50%;border:0;background:var(--c);color:#fff;display:grid;place-items:center;cursor:pointer}
@@ -67,35 +67,35 @@ dialog input[type=password],dialog input[type=text]{padding:8px 10px;border-radi
 </head>
 <body>
 <header>
-  <h1>لائیو مترجم</h1>
-  <button class="icon" id="gear" aria-label="سیٹنگز">⚙ سیٹنگز</button>
+  <h1>Live Translator</h1>
+  <button class="icon" id="gear" aria-label="Settings">⚙ Settings</button>
 </header>
 <div id="banner"></div>
 
 <main id="main"></main>
 
-<div class="logh"><span>گفتگو</span><button id="clear" hidden>صاف کریں</button></div>
+<div class="logh"><span>Conversation</span><button id="clear" hidden>Clear</button></div>
 <div id="log"></div>
 <div id="toast" role="status"></div>
 
 <dialog id="dlg">
-  <h2>سیٹنگز</h2>
-  <label for="prov">ترجمے کی سروس (API)</label>
+  <h2>Settings</h2>
+  <label for="prov">Translation service (API)</label>
   <select id="prov">
-    <option value="mymemory">MyMemory — مفت، بغیر کلید (معیار درمیانہ)</option>
-    <option value="claude">Claude API — بہترین معیار (کلید درکار)</option>
-    <option value="google">Google Cloud Translation (کلید درکار)</option>
+    <option value="mymemory">MyMemory: free, no key (medium quality)</option>
+    <option value="claude">Claude API: best quality (key required)</option>
+    <option value="google">Google Cloud Translation (key required)</option>
   </select>
   <div id="keywrap">
-    <label for="key">API کلید</label>
-    <input type="password" id="key" autocomplete="off" dir="ltr" placeholder="sk-ant-… یا Google کی کلید">
-    <p class="hint">کلید صرف اسی فون کے براؤزر میں محفوظ رہتی ہے اور براہِ راست متعلقہ سروس کو جاتی ہے۔ کسی اور کے ساتھ شیئر نہ کریں۔</p>
+    <label for="key">API key</label>
+    <input type="password" id="key" autocomplete="off" dir="ltr" placeholder="sk-ant-… or Google key">
+    <p class="hint">The key is stored only in this app on your phone and is sent directly to the translation service. Do not share it with anyone.</p>
   </div>
-  <label class="chk"><input type="checkbox" id="auto"> خودکار باری: ترجمہ سنانے کے بعد دوسرا شخص خود سنا جائے</label>
-  <label class="chk"><input type="checkbox" id="face"> آمنے سامنے: اوپر والا خانہ الٹا کر دیں</label>
-  <label for="rate">آواز کی رفتار</label>
+  <label class="chk"><input type="checkbox" id="auto"> Auto turn: after the translation is spoken, start listening to the other person</label>
+  <label class="chk"><input type="checkbox" id="face"> Face to face: flip the top panel upside down</label>
+  <label for="rate">Voice speed</label>
   <input type="range" id="rate" min="0.7" max="1.3" step="0.05" style="width:100%">
-  <div class="btns"><button id="test">ٹیسٹ</button><button class="pri" id="save">محفوظ کریں</button></div>
+  <div class="btns"><button id="test">Test</button><button class="pri" id="save">Save</button></div>
   <div id="testout"></div>
 </dialog>
 
@@ -103,10 +103,10 @@ dialog input[type=password],dialog input[type=text]{padding:8px 10px;border-radi
 <script>
 "use strict";
 const L = {
-  en:{ui:"انگریزی",native:"English",bcp:"en-US",name:"English",mm:"en",g:"en",dir:"ltr"},
-  ur:{ui:"اردو",native:"اردو",bcp:"ur-PK",name:"Urdu",mm:"ur",g:"ur",dir:"rtl"},
-  ar:{ui:"عربی",native:"العربية",bcp:"ar-SA",name:"Arabic",mm:"ar",g:"ar",dir:"rtl"},
-  zh:{ui:"چینی",native:"中文",bcp:"zh-CN",name:"Chinese (Mandarin, Simplified)",mm:"zh-CN",g:"zh-CN",dir:"ltr"}
+  en:{ui:"English",native:"English",bcp:"en-US",name:"English",mm:"en",g:"en",dir:"ltr"},
+  ur:{ui:"Urdu",native:"اردو",bcp:"ur-PK",name:"Urdu",mm:"ur",g:"ur",dir:"rtl"},
+  ar:{ui:"Arabic",native:"العربية",bcp:"ar-SA",name:"Arabic",mm:"ar",g:"ar",dir:"rtl"},
+  zh:{ui:"Chinese",native:"中文",bcp:"zh-CN",name:"Chinese (Mandarin, Simplified)",mm:"zh-CN",g:"zh-CN",dir:"ltr"}
 };
 const $ = (s, r=document) => r.querySelector(s);
 const store = {
@@ -130,20 +130,20 @@ let wake = null, warned = {};
 const MIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
 function panel(side, title){
   return `<section class="panel" id="p-${side}">
-    <div class="row"><span class="who">${title}</span><select id="lang-${side}" aria-label="${title} کی زبان"></select></div>
+    <div class="row"><span class="who">${title}</span><select id="lang-${side}" aria-label="${title} language"></select></div>
     <div class="said" id="said-${side}"></div>
     <div class="live" id="live-${side}"></div>
     <div class="ctl">
-      <button class="mic" id="mic-${side}" aria-label="${title} بولیں">${MIC}</button>
+      <button class="mic" id="mic-${side}" aria-label="${title} speak">${MIC}</button>
       <div class="stat" id="stat-${side}"></div>
-      <form id="form-${side}"><input id="in-${side}" dir="auto" autocomplete="off" placeholder="…یا یہاں لکھیں"><button>بھیجیں</button></form>
+      <form id="form-${side}"><input id="in-${side}" dir="auto" autocomplete="off" placeholder="…or type here"><button>Send</button></form>
     </div>
   </section>`;
 }
-$("#main").innerHTML = panel("B","دوسرا شخص") + panel("A","پہلا شخص");
+$("#main").innerHTML = panel("B","Person B") + panel("A","Person A");
 for (const s of ["A","B"]) {
   const sel = $("#lang-"+s);
-  for (const [k,v] of Object.entries(L)) sel.add(new Option(`${v.native} · ${v.ui}`, k));
+  for (const [k,v] of Object.entries(L)) sel.add(new Option(v.native === v.ui ? v.native : `${v.native} · ${v.ui}`, k));
   sel.value = cfg[s];
   sel.onchange = () => { cfg[s] = sel.value; saveCfg(); };
   $("#mic-"+s).onclick = () => { st.side === s && st.mode === "listening" ? cancelAll() : listen(s); };
@@ -164,7 +164,7 @@ function setLive(s, t){ $("#live-"+s).textContent = t; }
 function showFor(s, text, lang){
   const el = $("#said-"+s); el.textContent = text; el.lang = lang; el.dir = L[lang].dir;
 }
-const STAT = {idle:"", listening:"سن رہا ہوں…", translating:"ترجمہ ہو رہا ہے…", speaking:"بول رہا ہوں…"};
+const STAT = {idle:"", listening:"Listening…", translating:"Translating…", speaking:"Speaking…"};
 function ui(){
   for (const s of ["A","B"]) {
     const mine = st.side === s;
@@ -176,7 +176,7 @@ function ui(){
 }
 if (!HAS_STT) {
   const b = $("#banner"); b.style.display = "block";
-  b.textContent = "اس براؤزر میں آواز پہچاننے کی سہولت نہیں۔ اینڈرائیڈ پر Chrome استعمال کریں۔ فی الحال آپ لکھ کر ترجمہ کر سکتے ہیں۔";
+  b.textContent = "Speech recognition is not available in this browser. Use Chrome on Android. For now you can type to translate.";
 }
 ui();
 
@@ -191,21 +191,21 @@ function cancelAll(){
   st.mode = "idle"; st.side = null; ui();
 }
 const ERR = {
-  "not-allowed":"مائیک کی اجازت نہیں ملی۔ براؤزر کی سائٹ سیٹنگز میں مائیک کی اجازت دیں۔",
-  "service-not-allowed":"آواز پہچاننے کی سروس بند ہے۔ فون کی سیٹنگز میں Google voice typing چالو کریں۔",
-  "network":"انٹرنیٹ نہیں ہے یا آواز پہچاننے کی سروس تک رسائی نہیں ہو رہی۔",
-  "audio-capture":"مائیک نہیں مل رہا۔",
-  "language-not-supported":"اس فون پر یہ زبان بولنے کے لیے پہچانی نہیں جاتی۔"
+  "not-allowed":"Microphone permission was denied. Allow the microphone in the browser's site settings.",
+  "service-not-allowed":"The speech recognition service is turned off. Enable Google voice typing in the phone settings.",
+  "network":"No internet, or the speech recognition service cannot be reached.",
+  "audio-capture":"No microphone found.",
+  "language-not-supported":"This language is not supported for speech recognition on this phone."
 };
 async function keepAwake(){
   try { if (navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request("screen"); wake.onrelease = () => wake = null; } } catch {}
 }
 const NERR = [
-  [/no match|no speech/i, "کچھ سنائی نہیں دیا۔ دوبارہ مائیک دبائیں اور صاف بولیں۔"],
-  [/network/i, "انٹرنیٹ نہیں ہے، آواز پہچاننے کے لیے انٹرنیٹ چاہیے۔"],
-  [/permission/i, "مائیک کی اجازت نہیں ملی۔ فون کی سیٹنگز ← ایپس ← لائیو مترجم ← اجازتیں میں مائیک آن کریں۔"],
-  [/busy/i, "آواز پہچاننے کی سروس مصروف ہے۔ ایک لمحے بعد دوبارہ کوشش کریں۔"],
-  [/not available|unavailable/i, "اس فون میں آواز پہچاننے کی سروس نہیں۔ Google ایپ اور Speech Services انسٹال/اپ ڈیٹ کریں۔"]
+  [/no match|no speech/i, "Nothing was heard. Tap the mic again and speak clearly."],
+  [/network/i, "No internet. Speech recognition needs an internet connection."],
+  [/permission/i, "Microphone permission was denied. Turn it on in phone Settings > Apps > Live Translator > Permissions."],
+  [/busy/i, "The speech recognition service is busy. Try again in a moment."],
+  [/not available|unavailable/i, "This phone has no speech recognition service. Install or update the Google app and Speech Services."]
 ];
 async function listenNative(side, gen){
   const fail = m => { if (gen !== st.gen) return; toast(m); st.mode = "idle"; st.side = null; ui(); };
@@ -226,11 +226,11 @@ async function listenNative(side, gen){
   } catch (e) {
     const msg = String((e && (e.message || e.errorMessage)) || e || "");
     const hit = NERR.find(x => x[0].test(msg));
-    fail(hit ? hit[1] : "مائیک میں خرابی: " + msg);
+    fail(hit ? hit[1] : "Microphone error: " + msg);
   }
 }
 function listen(side){
-  if (!HAS_STT) return toast("اس ڈیوائس پر مائیک کی سہولت نہیں۔");
+  if (!HAS_STT) return toast("Speech input is not available on this device.");
   cancelAll();
   const gen = st.gen;
   st.mode = "listening"; st.side = side; ui(); keepAwake();
@@ -250,7 +250,7 @@ function listen(side){
   rec.onerror = e => {
     if (gen !== st.gen) return;
     if (ERR[e.error]) toast(ERR[e.error]);
-    else if (e.error === "no-speech") toast("کوئی آواز سنائی نہیں دی۔ دوبارہ مائیک دبائیں۔", 2500);
+    else if (e.error === "no-speech") toast("No speech heard. Tap the mic again.", 2500);
   };
   rec.onend = () => {
     if (gen !== st.gen) return;
@@ -259,7 +259,7 @@ function listen(side){
     setLive(side, "");
     if (t) handle(side, t, gen); else { st.mode = "idle"; st.side = null; ui(); }
   };
-  try { rec.start(); } catch { toast("مائیک شروع نہیں ہو سکا۔ دوبارہ کوشش کریں۔"); st.mode = "idle"; st.side = null; ui(); }
+  try { rec.start(); } catch { toast("Could not start the microphone. Try again."); st.mode = "idle"; st.side = null; ui(); }
 }
 
 /* ---------- translating ---------- */
@@ -269,11 +269,11 @@ async function getJSON(url, opts){
   try {
     const r = await fetch(url, Object.assign({signal: ac.signal}, opts));
     let j = null; try { j = await r.json(); } catch {}
-    if (!r.ok) throw new Error((j && (j.error && (j.error.message || j.error) || j.responseDetails)) || ("خرابی " + r.status));
+    if (!r.ok) throw new Error((j && (j.error && (j.error.message || j.error) || j.responseDetails)) || ("Error " + r.status));
     return j;
   } catch (e) {
-    if (e.name === "AbortError") throw new Error("ترجمے کی سروس نے جواب نہیں دیا۔");
-    if (e instanceof TypeError) throw new Error("انٹرنیٹ یا سروس تک رسائی نہیں ہو رہی۔");
+    if (e.name === "AbortError") throw new Error("The translation service did not respond.");
+    if (e instanceof TypeError) throw new Error("No internet, or the service cannot be reached.");
     throw e;
   } finally { clearTimeout(t); }
 }
@@ -300,14 +300,14 @@ async function viaMyMemory(text, from, to){
     const u = "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(p) + "&langpair=" + encodeURIComponent(L[from].mm + "|" + L[to].mm);
     const j = await getJSON(u);
     const t = j && j.responseData && j.responseData.translatedText;
-    if (!t || String(j.responseStatus) !== "200") throw new Error((j && j.responseDetails) || "ترجمہ نہیں ملا۔");
-    if (/MYMEMORY WARNING/i.test(t)) throw new Error("آج کی مفت حد پوری ہو گئی۔ سیٹنگز میں Claude یا Google کی کلید لگا لیں۔");
+    if (!t || String(j.responseStatus) !== "200") throw new Error((j && j.responseDetails) || "No translation returned.");
+    if (/MYMEMORY WARNING/i.test(t)) throw new Error("Today's free limit is used up. Add a Claude or Google key in Settings.");
     res.push(t);
   }
   return res.join(" ");
 }
 async function viaClaude(text, from, to){
-  if (!cfg.key) throw new Error("سیٹنگز میں Claude API کلید لگائیں۔");
+  if (!cfg.key) throw new Error("Add your Claude API key in Settings.");
   const j = await getJSON("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: {"content-type":"application/json","x-api-key":cfg.key,"anthropic-version":"2023-06-01","anthropic-dangerous-direct-browser-access":"true"},
@@ -318,17 +318,17 @@ async function viaClaude(text, from, to){
     })
   });
   const t = j && j.content && j.content[0] && j.content[0].text;
-  if (!t) throw new Error("ترجمہ نہیں ملا۔");
+  if (!t) throw new Error("No translation returned.");
   return t.trim();
 }
 async function viaGoogle(text, from, to){
-  if (!cfg.key) throw new Error("سیٹنگز میں Google API کلید لگائیں۔");
+  if (!cfg.key) throw new Error("Add your Google API key in Settings.");
   const j = await getJSON("https://translation.googleapis.com/language/translate/v2?key=" + encodeURIComponent(cfg.key), {
     method: "POST", headers: {"content-type":"application/json"},
     body: JSON.stringify({q: text, source: L[from].g, target: L[to].g, format: "text"})
   });
   const t = j && j.data && j.data.translations && j.data.translations[0] && j.data.translations[0].translatedText;
-  if (!t) throw new Error("ترجمہ نہیں ملا۔");
+  if (!t) throw new Error("No translation returned.");
   const d = document.createElement("textarea"); d.innerHTML = t; return d.value;
 }
 async function translate(text, from, to){
@@ -351,23 +351,23 @@ function speak(text, lang, done){
       .then(fin)
       .catch(e => {
         const m = String((e && e.message) || e || "");
-        if (/language/i.test(m)) toast(`اس فون میں ${L[lang].ui} کی آواز انسٹال نہیں۔ فون کی سیٹنگز ← Text-to-speech ← Google ← آواز ڈاؤن لوڈ کریں۔`, 8000);
-        else toast("آواز نہیں چلی۔ فون کا والیوم اور Text-to-speech انجن دیکھیں۔");
+        if (/language/i.test(m)) toast(`No ${L[lang].ui} voice is installed on this phone. Go to phone Settings > Text-to-speech > Google and download the voice.`, 8000);
+        else toast("The voice did not play. Check the phone volume and the Text-to-speech engine.");
         fin();
       });
     return;
   }
-  if (!synth) { toast("اس براؤزر میں بولنے کی سہولت نہیں۔"); return done(); }
+  if (!synth) { toast("Speech output is not available in this browser."); return done(); }
   synth.cancel();
   const parts = (text.match(/[^.!?۔؟。！？\n]+[.!?۔؟。！？]*/g) || [text]).map(s => s.trim()).filter(Boolean);
   const voice = pickVoice(L[lang].bcp);
   if (!voice && synth.getVoices().length && !warned[lang]) {
     warned[lang] = 1;
-    toast(`اس فون میں ${L[lang].ui} کی آواز نہیں ملی۔ فون کی سیٹنگز ← Text-to-speech میں یہ زبان انسٹال کریں۔`, 7000);
+    toast(`No ${L[lang].ui} voice found on this phone. Install it in phone Settings > Text-to-speech.`, 7000);
   }
   let finished = false, started = false;
   const end = () => { if (!finished) { finished = true; clearTimeout(guard); done(); } };
-  const guard = setTimeout(() => { if (!started) { toast("آواز شروع نہیں ہو سکی۔ فون کا والیوم دیکھیں۔"); synth.cancel(); end(); } }, 6000);
+  const guard = setTimeout(() => { if (!started) { toast("The voice could not start. Check the phone volume."); synth.cancel(); end(); } }, 6000);
   parts.forEach((p, i) => {
     const u = new SpeechSynthesisUtterance(p);
     u.lang = L[lang].bcp; if (voice) u.voice = voice;
@@ -385,11 +385,11 @@ function addRow(s, src, from, to){
   $("#clear").hidden = false;
   const el = document.createElement("div"); el.className = "msg"; el.dataset.s = s;
   const meta = document.createElement("div"); meta.className = "meta";
-  const lab = document.createElement("span"); lab.textContent = `${s === "A" ? "پہلا" : "دوسرا"} شخص · ${L[from].ui} ← ${L[to].ui}`;
-  const play = document.createElement("button"); play.textContent = "▶ سنیں"; play.hidden = true;
+  const lab = document.createElement("span"); lab.textContent = `Person ${s} · ${L[from].ui} → ${L[to].ui}`;
+  const play = document.createElement("button"); play.textContent = "▶ Play"; play.hidden = true;
   meta.append(lab, play);
   const a = document.createElement("div"); a.className = "src"; a.lang = from; a.dir = L[from].dir; a.textContent = src;
-  const b = document.createElement("div"); b.className = "dst"; b.lang = to; b.dir = L[to].dir; b.textContent = "ترجمہ ہو رہا ہے…";
+  const b = document.createElement("div"); b.className = "dst"; b.lang = to; b.dir = L[to].dir; b.textContent = "Translating…";
   el.append(meta, a, b); logEl.prepend(el);
   return {
     ok(t){ b.textContent = t; play.hidden = false; play.onclick = () => { cancelAll(); st.mode = "speaking"; ui(); const g = st.gen; speak(t, to, () => { if (g === st.gen) { st.mode = "idle"; ui(); } }); }; },
@@ -412,9 +412,9 @@ async function handle(side, text, gen){
       if (cfg.auto && HAS_STT) listen(other);
     });
   } catch (e) {
-    row.bad(e.message || "ترجمہ ناکام ہوا۔");
+    row.bad(e.message || "Translation failed.");
     if (gen === st.gen) { st.mode = "idle"; st.side = null; ui(); }
-    toast(e.message || "ترجمہ ناکام ہوا۔");
+    toast(e.message || "Translation failed.");
   }
 }
 $("#clear").onclick = () => { logEl.innerHTML = ""; $("#clear").hidden = true; for (const s of ["A","B"]) { $("#said-"+s).textContent = ""; } };
@@ -431,7 +431,7 @@ $("#gear").onclick = () => {
 function readForm(){ return {provider: $("#prov").value, key: $("#key").value.trim()}; }
 $("#test").onclick = async () => {
   const saved = {provider: cfg.provider, key: cfg.key}, out = $("#testout");
-  Object.assign(cfg, readForm()); out.textContent = "ٹیسٹ ہو رہا ہے…";
+  Object.assign(cfg, readForm()); out.textContent = "Testing…";
   try { out.textContent = "✓ " + await translate("Hello, how are you today?", "en", "ur"); }
   catch (e) { out.textContent = "✗ " + e.message; }
   Object.assign(cfg, saved);

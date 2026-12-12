@@ -33,14 +33,22 @@ jobs:
       - name: Sync web app into the Android project
         run: npx cap sync android
 
-      - name: Build debug APK
+      - name: Unpack the permanent signing key
+        run: unzip -o signing/signing.zip -d android/app
+
+      - name: Build signed release APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
+          ./gradlew assembleRelease -PappVersionCode=${{ github.run_number }} --no-daemon
 
       - name: Name the APK
-        run: cp android/app/build/outputs/apk/debug/app-debug.apk LiveTranslator.apk
+        run: cp android/app/build/outputs/apk/release/app-release.apk LiveTranslator.apk
+
+      - name: Show the signing certificate (should be the same every build)
+        run: |
+          APKSIGNER=$(ls -d $ANDROID_HOME/build-tools/*/apksigner | sort -V | tail -1)
+          $APKSIGNER verify --print-certs LiveTranslator.apk | grep -i "SHA-256" || true
 
       - name: Keep APK as a workflow artifact
         uses: actions/upload-artifact@v4
@@ -53,6 +61,6 @@ jobs:
         with:
           tag_name: latest
           name: Live Translator (latest build)
-          body: Latest debug build. Download LiveTranslator.apk and install it on your Android phone.
+          body: Latest signed build. Download LiveTranslator.apk and install it on your Android phone. It updates the previously installed version.
           files: LiveTranslator.apk
           make_latest: true
